@@ -156,10 +156,12 @@ void draw() {
 
   fill(0);
   textAlign(LEFT, BOTTOM);
+  //Displays at the bottom of the screen to allow users to see the instruction of the program.
   text("Move the mouse over the balls to nudge them. Press P to move all balls with the mouse; press P again to restore them.", 20, height - 10);
 }
 
 void keyPressed() {
+  //Checks to see if the P key has been pressed and then activates mouse mode.
   if (key == 'p' || key == 'P') {
     followMouseMode = !followMouseMode;
     if (followMouseMode) {
