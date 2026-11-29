@@ -24,6 +24,10 @@ int interactionSoundMode = 0;
 int interactionStartedAt;
 int interactionSegmentStartedAt;
 int departureStartedAt;
+//This boolean variable determines whether the balls will follow the mouse or not.
+boolean followMouseMode = false;
+int followMouseStartX;
+int followMouseStartY;
 //This will hold all the values passed back from the TransportMethod class.
 TransportMethod[] methods;
 
@@ -130,14 +134,19 @@ void setup() {
 }
 
 void draw() {
-  background(255);
+  //Checks if following the mouse mode is active, otherwise will return the background to white for each loop of draw().
+  if (!followMouseMode) {
+    background(255);
+  }
   stroke(0);
   strokeWeight(2);
   noStroke();
 
   boolean mouseInteracting = false;
   for (TransportMethod m : methods) {
-    if (m.updatePosition()) {
+    if (followMouseMode) {
+      m.followMouse(mouseX - followMouseStartX, mouseY - followMouseStartY);
+    } else if (m.updatePosition()) {
       mouseInteracting = true;
     }
     m.draw();
@@ -147,7 +156,21 @@ void draw() {
 
   fill(0);
   textAlign(LEFT, BOTTOM);
-  text("Move the mouse over the balls to nudge them away from their positions and move away to restore their data positions.", 20, height - 10);
+  text("Move the mouse over the balls to nudge them. Press P to move all balls with the mouse; press P again to restore them.", 20, height - 10);
+}
+
+void keyPressed() {
+  if (key == 'p' || key == 'P') {
+    followMouseMode = !followMouseMode;
+    if (followMouseMode) {
+      followMouseStartX = mouseX;
+      followMouseStartY = mouseY;
+    } else if (methods != null) {
+      for (TransportMethod m : methods) {
+        m.position = m.dataPosition.copy();
+      }
+    }
+  }
 }
 
 void updateInteractionSound(boolean interacting) {
@@ -294,6 +317,11 @@ class TransportMethod {
     position.x = lerp(position.x, targetX, 0.15);
     position.y = lerp(position.y, targetY, 0.15);
     return dist(dataPosition.x, dataPosition.y, targetX, targetY) > 0.5;
+  }
+  //This method allows the balls to follow the mouse when the P key is pressed, moving their position based on the mouse's movement.
+  void followMouse(float offsetX, float offsetY) {
+    position.x = dataPosition.x + offsetX;
+    position.y = dataPosition.y + offsetY;
   }
 
   //This is the draw method which will draw the ball at the current position.
