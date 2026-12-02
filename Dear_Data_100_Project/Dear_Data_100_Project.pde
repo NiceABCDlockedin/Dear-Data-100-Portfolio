@@ -39,7 +39,7 @@ void setup() {
   music.amp(interactionSoundVolume * musicToInteractionVolume);
   interactionSound = new SoundFile(this, "External Questioning (Dear Data Remix).mp3");
   //Loads in the CSV file.
-  table = loadTable("C:/Users/pnurd/OneDrive - City St George's, University of London/MSci Computer Science (G401)/Year 1/Creative Coding - IN1007/Portfolio/Dear Data Spreadsheet.csv", "header, csv");
+  table = loadTable("Dear Data Spreadsheet.csv", "header, csv");
 
   //Checks if the CSV file actually exists.
   if (table == null) {
