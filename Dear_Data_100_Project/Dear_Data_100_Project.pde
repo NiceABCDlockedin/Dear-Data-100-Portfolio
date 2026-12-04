@@ -15,10 +15,12 @@ LocalTime[] touchIns;
 String[] statuses;
 LocalTime[] touchOuts;
 String[] reasons;
+//I am using a final data type to restrict changes to these variables below as they are used to control the volume of the music.
 final float interactionSoundVolume = 0.35;
 final float musicToInteractionVolume = 0.8;
 SoundFile music;
 SoundFile interactionSound;
+//This boolean variable determines if the user is interacting with the balls or not by hovering their mouse over the balls.
 boolean wasInteracting = false;
 int interactionSoundMode = 0;
 int interactionStartedAt;
@@ -28,6 +30,13 @@ int departureStartedAt;
 boolean followMouseMode = false;
 int followMouseStartX;
 int followMouseStartY;
+//This boolean variable is used for the B key to cycle through the different colours of the data and displays each one in seconds dependent on how many columns there are containing that data.
+boolean colourCycleMode = false;
+int colourCycleIndex = 0;
+int colourCycleStartedAt;
+color[] colourCycleColours;
+int[] colourCycleDurations;
+int colourCycleCount;
 //This will hold all the values passed back from the TransportMethod class.
 TransportMethod[] methods;
 
@@ -131,38 +140,78 @@ void setup() {
       height - 100 //Bottom margin for Y position
     );
   }
+
+  colourCycleColours = new color[totalRows];
+  colourCycleDurations = new int[totalRows];
+  for (int i = 0; i < totalRows; i++) {
+    String type = types[i] == null ? "" : types[i];
+    int typeIndex = -1;
+    for (int j = 0; j < colourCycleCount; j++) {
+      if (type.equals(types[j] == null ? "" : types[j])) {
+        typeIndex = j;
+        break;
+      }
+    }
+
+    if (typeIndex == -1) {
+      typeIndex = colourCycleCount;
+      colourCycleColours[typeIndex] = methods[i].getColourforType(type);
+      colourCycleCount++;
+    }
+    colourCycleDurations[typeIndex]++;
+  }
 }
 
 void draw() {
-  //Checks if following the mouse mode is active, otherwise will return the background to white for each loop of draw().
-  if (!followMouseMode) {
-    background(255);
-  }
-  stroke(0);
-  strokeWeight(2);
-  noStroke();
-
   boolean mouseInteracting = false;
-  for (TransportMethod m : methods) {
-    if (followMouseMode) {
-      m.followMouse(mouseX - followMouseStartX, mouseY - followMouseStartY);
-    } else if (m.updatePosition()) {
-      mouseInteracting = true;
+  if (colourCycleMode) {
+    updateColourCycle();
+    background(colourCycleColours[colourCycleIndex]);
+  } else {
+    //Checks if following the mouse mode is active, otherwise will return the background to white for each loop of draw().
+    if (!followMouseMode) {
+      background(255);
     }
-    m.draw();
+    stroke(0);
+    strokeWeight(2);
+    noStroke();
+
+    for (TransportMethod m : methods) {
+      if (followMouseMode) {
+        m.followMouse(mouseX - followMouseStartX, mouseY - followMouseStartY);
+      } else if (m.updatePosition()) {
+        mouseInteracting = true;
+      }
+      m.draw();
+    }
   }
 
   updateInteractionSound(mouseInteracting);
 
   fill(0);
   textAlign(LEFT, BOTTOM);
-  //Displays at the bottom of the screen to allow users to see the instruction of the program.
-  text("Move the mouse over the balls to nudge them. Press P to move all balls with the mouse; press P again to restore them.", 20, height - 10);
+  if (colourCycleMode) {
+    //Displays at the bottom of the screen to allow users to return to the main part of the program.
+    text("Press B to return to the balls.", 20, height - 10);
+  } else {
+    //Displays at the bottom of the screen to allow users to see the instruction of the program.
+    text("Move the mouse over the balls to nudge them. Press P to move all balls with the mouse; press P again to restore them. Press B to cycle through the data colours.", 20, height - 10);
+  }
 }
 
 void keyPressed() {
+  if (key == 'b' || key == 'B') {
+    colourCycleMode = !colourCycleMode;
+    if (colourCycleMode) {
+      colourCycleIndex = 0;
+      colourCycleStartedAt = millis();
+    } else {
+      background(255);
+    }
+  }
+
   //Checks to see if the P key has been pressed and then activates mouse mode.
-  if (key == 'p' || key == 'P') {
+  if (!colourCycleMode && (key == 'p' || key == 'P')) {
     followMouseMode = !followMouseMode;
     if (followMouseMode) {
       followMouseStartX = mouseX;
@@ -172,6 +221,16 @@ void keyPressed() {
         m.position = m.dataPosition.copy();
       }
     }
+  }
+}
+
+void updateColourCycle() {
+  //This calculates the duration for the current color cycle based on the number of occurrences of that data type in the spreadsheet.
+  int durationMillis = colourCycleDurations[colourCycleIndex] * 1000;
+  //This checks if the time since the last change is greater or equal to the duration for the current cycle and increments the index if so.
+  if (millis() - colourCycleStartedAt >= durationMillis) {
+    colourCycleIndex = (colourCycleIndex + 1) % colourCycleCount;
+    colourCycleStartedAt = millis();
   }
 }
 
