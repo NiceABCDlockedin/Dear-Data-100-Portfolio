@@ -141,7 +141,7 @@ void setup() {
       height - 100 //Bottom margin for Y position
     );
   }
-
+  //This section of code is used to set up the colour cycle mode, which will cycle through the different colours of the data based on the type of transport used.
   colourCycleColours = new color[totalRows];
   colourCycleDurations = new int[totalRows];
   for (int i = 0; i < totalRows; i++) {
@@ -214,6 +214,7 @@ void draw() {
 }
 
 void keyPressed() {
+  //Checks to see if the B key has been pressed and then activates colour cycle mode.
   if (key == 'b' || key == 'B') {
     colourCycleMode = !colourCycleMode;
     if (colourCycleMode) {
@@ -266,7 +267,7 @@ void updateColourCycle() {
 
 void updateInteractionSound(boolean interacting) {
   int now = millis();
-
+  //This checks if the user is interacting with the balls and if the state has changed since the last frame.
   if (interacting != wasInteracting) {
     interactionSound.pause();
 
@@ -287,7 +288,7 @@ void updateInteractionSound(boolean interacting) {
 
     wasInteracting = interacting;
   }
-
+  //This checks if the interactionSoundMode is 1, which means the user is interacting with the balls and will fade in the sound over 700 milliseconds.
   if (interactionSoundMode == 1) {
     float fadeIn = constrain((now - interactionStartedAt) / 700.0, 0, 1);
     interactionSound.amp(interactionSoundVolume * fadeIn);
@@ -404,8 +405,10 @@ class TransportMethod {
       targetY += dy / distance * push;
     }
 
+    //Constrains the target positipon so that the ball does not go off the screen.
     targetX = constrain(targetX, radius, width - radius);
     targetY = constrain(targetY, radius, height - radius);
+    //Moves the ball towards the target position.
     position.x = lerp(position.x, targetX, 0.15);
     position.y = lerp(position.y, targetY, 0.15);
     return dist(dataPosition.x, dataPosition.y, targetX, targetY) > 0.5;
@@ -457,7 +460,7 @@ class TransportMethod {
       dy = 0;
       distance = 1;
     }
-
+    //Calculates the normal vector and overlap distance to ensure seperation of the balls.
     float normalX = dx / distance;
     float normalY = dy / distance;
     float overlap = minDistance - distance;
@@ -465,11 +468,11 @@ class TransportMethod {
     position.y -= normalY * overlap * 0.5;
     other.position.x += normalX * overlap * 0.5;
     other.position.y += normalY * overlap * 0.5;
-
+    //Calculates the relative velocity using the normal vector.
     float relativeVelocityX = other.velocity.x - velocity.x;
     float relativeVelocityY = other.velocity.y - velocity.y;
     float velocityAlongNormal = relativeVelocityX * normalX + relativeVelocityY * normalY;
-
+    //This checks if the balls are moving towards each other and applies an impulse to separate them.
     if (velocityAlongNormal < 0) {
       float impulse = -(1 + 0.9) * velocityAlongNormal * 0.5;
       velocity.x -= impulse * normalX;
@@ -477,7 +480,7 @@ class TransportMethod {
       other.velocity.x += impulse * normalX;
       other.velocity.y += impulse * normalY;
     }
-
+    //Constrains the balls to stay within the screen boundaries after collision.
     position.x = constrain(position.x, radius, width - radius);
     position.y = constrain(position.y, radius, height - radius);
     other.position.x = constrain(other.position.x, other.radius, width - other.radius);
