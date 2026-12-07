@@ -30,6 +30,7 @@ int departureStartedAt;
 boolean followMouseMode = false;
 int followMouseStartX;
 int followMouseStartY;
+boolean gravityMode = false;
 //This boolean variable is used for the B key to cycle through the different colours of the data and displays each one in seconds dependent on how many columns there are containing that data.
 boolean colourCycleMode = false;
 int colourCycleIndex = 0;
@@ -175,11 +176,23 @@ void draw() {
     stroke(0);
     strokeWeight(2);
     noStroke();
+    //This for loop uses the methods array and calls the updateGravity() method for each ball to apply gravity and bouncing.
+    if (gravityMode && !followMouseMode) {
+      for (TransportMethod m : methods) {
+        m.updateGravity();
+      }
+      //This nested for loop checks for collisions between all the balls and calls the collideWith method to handle the collision.
+      for (int i = 0; i < methods.length; i++) {
+        for (int j = i + 1; j < methods.length; j++) {
+          methods[i].collideWith(methods[j]);
+        }
+      }
+    }
 
     for (TransportMethod m : methods) {
       if (followMouseMode) {
         m.followMouse(mouseX - followMouseStartX, mouseY - followMouseStartY);
-      } else if (m.updatePosition()) {
+      } else if (!gravityMode && m.updatePosition()) {
         mouseInteracting = true;
       }
       m.draw();
@@ -195,7 +208,8 @@ void draw() {
     text("Press B to return to the balls.", 20, height - 10);
   } else {
     //Displays at the bottom of the screen to allow users to see the instruction of the program.
-    text("Move the mouse over the balls to nudge them. Press P to move all balls with the mouse; press P again to restore them. Press B to cycle through the data colours.", 20, height - 10);
+    text("Move the mouse over the balls to nudge them. Press P to move all balls with the mouse; press P again to restore them.", 20, height - 30);
+    text("Press G to toggle gravity and bouncing; press B to cycle through the data colours.", 20, height - 10);
   }
 }
 
@@ -214,11 +228,27 @@ void keyPressed() {
   if (!colourCycleMode && (key == 'p' || key == 'P')) {
     followMouseMode = !followMouseMode;
     if (followMouseMode) {
+      gravityMode = false;
       followMouseStartX = mouseX;
       followMouseStartY = mouseY;
     } else if (methods != null) {
       for (TransportMethod m : methods) {
         m.position = m.dataPosition.copy();
+      }
+    }
+  }
+  //Checks to see if the G key has been pressed and then activates gravity mode, which will make the balls bounce around the screen.
+  if (!colourCycleMode && (key == 'g' || key == 'G')) {
+    gravityMode = !gravityMode;
+    if (methods != null) {
+      for (TransportMethod m : methods) {
+        if (gravityMode) {
+          followMouseMode = false;
+          m.velocity.set(random(-2, 2), random(-1, 1));
+        } else {
+          m.position = m.dataPosition.copy();
+          m.velocity.set(0, 0);
+        }
       }
     }
   }
@@ -276,6 +306,7 @@ void updateInteractionSound(boolean interacting) {
 class TransportMethod {
   PVector dataPosition; //Fixed position mapped from the journey data
   PVector position; //Position of the ball
+  PVector velocity = new PVector();
   float radius;     //Radius of the ball
   color colour;     //Colour to be used on the ball
   float yPos;
@@ -383,6 +414,74 @@ class TransportMethod {
   void followMouse(float offsetX, float offsetY) {
     position.x = dataPosition.x + offsetX;
     position.y = dataPosition.y + offsetY;
+  }
+
+  //This method applies gravity to the balls and reflects the ball from the edges of the screen.
+  void updateGravity() {
+    velocity.x += random(-0.12, 0.12);
+    velocity.y += 0.14 + random(-0.08, 0.08);
+    velocity.limit(8);
+    position.add(velocity);
+    //This checks if the ball has hit the edges of the screen and reflects it back into the screen.
+    if (position.x < radius) {
+      position.x = radius;
+      velocity.x = abs(velocity.x);
+    } else if (position.x > width - radius) {
+      position.x = width - radius;
+      velocity.x = -abs(velocity.x);
+    }
+    //This checks if the ball has hit the top or bottom of the screen and reflects it back into the screen.
+    if (position.y < radius) {
+      position.y = radius;
+      velocity.y = abs(velocity.y);
+    } else if (position.y > height - radius) {
+      position.y = height - radius;
+      velocity.y = -abs(velocity.y);
+    }
+  }
+
+  //Separates overlapping balls and transfers momentum when they collide.
+  void collideWith(TransportMethod other) {
+    float dx = other.position.x - position.x;
+    float dy = other.position.y - position.y;
+    float distance = sqrt(dx * dx + dy * dy);
+    float minDistance = radius + other.radius;
+
+    //This checks if the balls are overlapping and handles the collision.
+    if (distance >= minDistance) {
+      return;
+    }
+
+    if (distance < 0.001) {
+      dx = 1;
+      dy = 0;
+      distance = 1;
+    }
+
+    float normalX = dx / distance;
+    float normalY = dy / distance;
+    float overlap = minDistance - distance;
+    position.x -= normalX * overlap * 0.5;
+    position.y -= normalY * overlap * 0.5;
+    other.position.x += normalX * overlap * 0.5;
+    other.position.y += normalY * overlap * 0.5;
+
+    float relativeVelocityX = other.velocity.x - velocity.x;
+    float relativeVelocityY = other.velocity.y - velocity.y;
+    float velocityAlongNormal = relativeVelocityX * normalX + relativeVelocityY * normalY;
+
+    if (velocityAlongNormal < 0) {
+      float impulse = -(1 + 0.9) * velocityAlongNormal * 0.5;
+      velocity.x -= impulse * normalX;
+      velocity.y -= impulse * normalY;
+      other.velocity.x += impulse * normalX;
+      other.velocity.y += impulse * normalY;
+    }
+
+    position.x = constrain(position.x, radius, width - radius);
+    position.y = constrain(position.y, radius, height - radius);
+    other.position.x = constrain(other.position.x, other.radius, width - other.radius);
+    other.position.y = constrain(other.position.y, other.radius, height - other.radius);
   }
 
   //This is the draw method which will draw the ball at the current position.
