@@ -2,7 +2,7 @@
 ## What is this repository?
 * This repository is a portfolio of work for the Creative Coding module (2026/27), which is a sub-module part of the super-module IN1007 - Programming in Java.
 * This specific sub-module is worth 25% of the super-modules grade.
-* The work that we have to do in the Creative Coding sub-module is a Dear Data project where we create a Processing sketch while gathering 100 data items and representing the data using artistic ways through the methods of Processing.
+* The work that we had to do in the Creative Coding sub-module is a Dear Data project where we create a Processing sketch while gathering 100 data items and representing the data using artistic ways through the methods of Processing.
 ## What is my sketch?
 * My sketch is to do with public transportation where I am making a visualization of the transport methods that I have used since 30/09/2026. I was quite heavily inspired by weeks 2 and 41 of the real Dear Data Project and decided to adapt my project based on the things that they used during those weeks.
 ## In my data I have gathered:
@@ -24,5 +24,8 @@ The following files are in this repository:
 * `Dear_Data_100_Project.pde` - The Processing sketch itself.
 ## How do I launch the sketch?
 * 1: Download Processing at https:/processing.org/download.
-* 2: Download the contents of this repository to your local area.
+* 2: Download the contents of `Dear_Data_100_Project` to your local area.
 * 3: Launch the file `Dear_Dear_100_Project.pde` using Processing and enjoy!
+## What about the "work-from-lectures-prior-to-dear-data" folder?
+* That contains work I done during the lectures of the Creative Coding module and some of these files inspired me to create my Dear Data piece.
+* Please note that not all of the files created were completed and were used as ideas to get inspiration.
